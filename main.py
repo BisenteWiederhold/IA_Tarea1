@@ -2,16 +2,16 @@ import pygame
 import sys
 import random
 
-#CONFIG 
-#Colores en formato RGB 
-TAM_CELDA = 80  #Pixeles por celda 
-COLOR_FONDO = (255, 255, 255) 
-COLOR_GRID = (0, 0, 0)
+#CONFIG
+#Colores en formato RGB
+TAMANO_CELDA = 80  #Pixeles por celda
+COLOR_FONDO = (255, 255, 255)
+COLOR_REJILLA = (0, 0, 0)
 COLOR_INICIO = (0, 200, 0)
 COLOR_META = (200, 0, 0)
 COLOR_JUGADOR = (0, 100, 255)
 
-def obtener_inputs():
+def obtener_entradas():
     while True:
         try:
             sys.stdout.flush()
@@ -19,98 +19,97 @@ def obtener_inputs():
             if len(valores) != 6:
                 raise ValueError("Ingrese exactamente 6 valores separados por espacios.")
 
-            m, n, inicio_fila, inicio_col, meta_fila, meta_col = map(int, valores)
+            filas, columnas, fila_inicio, columna_inicio, fila_meta, columna_meta = map(int, valores)
 
-            if m <= 0 or n <= 0:
-                raise ValueError("Las filas y columnas deben ser mayores que 0.")
-            if not (0 <= inicio_fila < m and 0 <= inicio_col < n):
-                raise ValueError("La posición de inicio está fuera de rango.")
-            if not (0 <= meta_fila < m and 0 <= meta_col < n):
-                raise ValueError("La posición de meta está fuera de rango.")
-            if (inicio_fila, inicio_col) == (meta_fila, meta_col):
+            if filas <= 0 or columnas <= 0:
+                raise ValueError("filas y columnas deben ser mayores que 0.")
+            if not (0 <= fila_inicio < filas and 0 <= columna_inicio < columnas):
+                raise ValueError("posición de inicio está fuera de rango.")
+            if not (0 <= fila_meta < filas and 0 <= columna_meta < columnas):
+                raise ValueError("posición de meta está fuera de rango.")
+            if (fila_inicio, columna_inicio) == (fila_meta, columna_meta):
                 raise ValueError("Inicio y meta no pueden ser la misma posición.")
 
-            return m, n, inicio_fila, inicio_col, meta_fila, meta_col
+            return filas, columnas, fila_inicio, columna_inicio, fila_meta, columna_meta
         except ValueError as error:
             print(f"Error: {error}")
 
 # Obtener datos del usuario desde la terminal
-m, n, inicio_fila, inicio_col, meta_fila, meta_col = obtener_inputs()
+filas, columnas, fila_inicio, columna_inicio, fila_meta, columna_meta = obtener_entradas()
 
-#Iniciailizar Pygame y fuente para el texto 
+#Inicializar Pygame y fuente para el texto
 pygame.init()
-font = pygame.font.SysFont(None, 36)
+fuente = pygame.font.SysFont(None, 36)
 
 #LABERINTO
-FILAS = m
-COLUMNAS = n
+FILAS = filas
+COLUMNAS = columnas
 
-# Números aleatorios basados en el tamaño del grid
-max_salto = max(1, max(m, n) - 1)
-grid = [[random.randint(1, max_salto) for _ in range(COLUMNAS)] for _ in range(FILAS)]
+# Números aleatorios basados en el tamaño de la cuadricula
+salto_maximo = max(1, max(filas, columnas) - 1)
+cuadricula = [[random.randint(1, salto_maximo) for _ in range(COLUMNAS)] for _ in range(FILAS)]
 
-# Posiciones de inicio, meta y jugador 
-inicio = (inicio_fila, inicio_col)
-meta = (meta_fila, meta_col)
+# Posiciones de inicio, meta y jugador
+inicio = (fila_inicio, columna_inicio)
+meta = (fila_meta, columna_meta)
 jugador = list(inicio)
 
 #Dimensiones de la ventana
-m_grid, n_grid = len(grid), len(grid[0])
+filas_cuadricula, columnas_cuadricula = len(cuadricula), len(cuadricula[0])
 
 # Ajustar tamaño de la ventana para incluir un margen
-WIDTH = n_grid * TAM_CELDA + 100
-HEIGHT = m_grid * TAM_CELDA + 100
+ANCHO = columnas_cuadricula * TAMANO_CELDA + 100
+ALTO = filas_cuadricula * TAMANO_CELDA + 100
 
-# Centrar el grid en la pantalla
-offset_x = (WIDTH - n_grid * TAM_CELDA) // 2
-offset_y = (HEIGHT - m_grid * TAM_CELDA) // 2
+# Centrar la cuadricula en la pantalla
+desplazamiento_x = (ANCHO - columnas_cuadricula * TAMANO_CELDA) // 2
+desplazamiento_y = (ALTO - filas_cuadricula * TAMANO_CELDA) // 2
 
 # Crear ventana
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
 pygame.display.set_caption("Laberinto Saltarín")
 
 #Funciones para dibujar el laberinto y el jugador
 
 def dibujar():
-    screen.fill(COLOR_FONDO)
+    pantalla.fill(COLOR_FONDO)
 
-    for i in range(m_grid):
-        for j in range(n_grid):
-            x = j * TAM_CELDA + offset_x
-            y = i * TAM_CELDA + offset_y
-            rect = pygame.Rect(x, y, TAM_CELDA, TAM_CELDA)
+    for fila in range(filas_cuadricula):
+        for columna in range(columnas_cuadricula):
+            x = columna * TAMANO_CELDA + desplazamiento_x
+            y = fila * TAMANO_CELDA + desplazamiento_y
+            rectangulo = pygame.Rect(x, y, TAMANO_CELDA, TAMANO_CELDA)
 
-            
-            if (i, j) == inicio:
-                surface = pygame.Surface((TAM_CELDA, TAM_CELDA), pygame.SRCALPHA)
-                pygame.draw.rect(surface, (*COLOR_INICIO, 150), surface.get_rect()) 
-                screen.blit(surface, (x, y)) 
-            elif (i, j) == tuple(jugador): 
-                surface = pygame.Surface((TAM_CELDA, TAM_CELDA), pygame.SRCALPHA) 
-                pygame.draw.rect(surface, (*COLOR_JUGADOR, 150), surface.get_rect()) 
-                screen.blit(surface, (x, y)) 
+            if (fila, columna) == inicio:
+                superficie = pygame.Surface((TAMANO_CELDA, TAMANO_CELDA), pygame.SRCALPHA)
+                pygame.draw.rect(superficie, (*COLOR_INICIO, 150), superficie.get_rect())
+                pantalla.blit(superficie, (x, y))
+            elif (fila, columna) == tuple(jugador):
+                superficie = pygame.Surface((TAMANO_CELDA, TAMANO_CELDA), pygame.SRCALPHA)
+                pygame.draw.rect(superficie, (*COLOR_JUGADOR, 150), superficie.get_rect())
+                pantalla.blit(superficie, (x, y))
 
             # Dibujar borde de la casilla
-            pygame.draw.rect(screen, COLOR_GRID, rect, 2)
+            pygame.draw.rect(pantalla, COLOR_REJILLA, rectangulo, 2)
 
             # Mostrar texto
-            if (i, j) == meta:
-                texto = font.render('G', True, (0, 0, 0))
+            if (fila, columna) == meta:
+                texto = fuente.render('G', True, (0, 0, 0))
             else:
-                texto = font.render(str(grid[i][j]), True, (0, 0, 0))
-            screen.blit(texto, (x + 30, y + 25))
+                texto = fuente.render(str(cuadricula[fila][columna]), True, (0, 0, 0))
+            pantalla.blit(texto, (x + 30, y + 25))
 
 # Bucle principal de Pygame
-running = True
-clock = pygame.time.Clock()
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+ejecutando = True
+reloj = pygame.time.Clock()
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
 
     dibujar()
     pygame.display.flip()
-    clock.tick(30)
+    reloj.tick(30)
 
 pygame.quit()
 sys.exit()
